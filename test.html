@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 歌曲伴奏谱生成器 - 功能测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 浏览器兼容性测试</h2>
+        <button class="test-button" onclick="testBrowserCompatibility()">测试浏览器支持</button>
+        <div id="browserResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Web Audio API 测试</h2>
+        <button class="test-button" onclick="testWebAudioAPI()">测试Web Audio API</button>
+        <div id="webAudioResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Canvas 绘制测试</h2>
+        <button class="test-button" onclick="testCanvasDrawing()">测试Canvas绘制</button>
+        <canvas id="testCanvas" width="400" height="200" style="border: 1px solid #ccc; margin-top: 10px;"></canvas>
+        <div id="canvasResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. 音频分析器测试</h2>
+        <button class="test-button" onclick="testAudioAnalyzer()">测试音频分析器</button>
+        <div id="analyzerResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. 谱子生成器测试</h2>
+        <button class="test-button" onclick="testScoreGenerator()">测试谱子生成器</button>
+        <div id="scoreResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>6. 完整功能测试</h2>
+        <button class="test-button" onclick="runAllTests()">运行所有测试</button>
+        <div id="allTestsResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📋 测试说明</h2>
+        <ul>
+            <li><strong>浏览器兼容性</strong>: 检查是否支持必要的Web API</li>
+            <li><strong>Web Audio API</strong>: 测试音频处理能力</li>
+            <li><strong>Canvas绘制</strong>: 测试五线谱绘制功能</li>
+            <li><strong>音频分析器</strong>: 测试音高检测算法</li>
+            <li><strong>谱子生成器</strong>: 测试谱子生成功能</li>
+            <li><strong>完整功能</strong>: 运行所有测试并生成报告</li>
+        </ul>
+    </div>
+
+    <script src="audio-analyzer.js"></script>
+    <script src="score-generator.js"></script>
+    <script>
+        // 测试结果存储
+        let testResults = {};
+
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+
+        function testBrowserCompatibility() {
+            const results = [];
+            
+            // 检查Web Audio API
+            if (window.AudioContext || window.webkitAudioContext) {
+                results.push('✅ Web Audio API: 支持');
+            } else {
+                results.push('❌ Web Audio API: 不支持');
+            }
+            
+            // 检查Canvas
+            const canvas = document.createElement('canvas');
+            if (canvas.getContext) {
+                results.push('✅ Canvas API: 支持');
+            } else {
+                results.push('❌ Canvas API: 不支持');
+            }
+            
+            // 检查File API
+            if (window.File && window.FileReader) {
+                results.push('✅ File API: 支持');
+            } else {
+                results.push('❌ File API: 不支持');
+            }
+            
+            // 检查ES6支持
+            try {
+                eval('const test = () => {}; class Test {}');
+                results.push('✅ ES6: 支持');
+            } catch (e) {
+                results.push('❌ ES6: 不支持');
+            }
+            
+            const allSupported = results.every(r => r.includes('✅'));
+            testResults.browser = allSupported;
+            
+            showResult('browserResult', results.join('\n'), allSupported ? 'success' : 'error');
+        }
+
+        function testWebAudioAPI() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioContext = new AudioContext();
+                
+                if (audioContext.state === 'running' || audioContext.state === 'suspended') {
+                    showResult('webAudioResult', '✅ Web Audio API 初始化成功\n状态: ' + audioContext.state, 'success');
+                    testResults.webAudio = true;
+                    audioContext.close();
+                } else {
+                    showResult('webAudioResult', '❌ Web Audio API 状态异常: ' + audioContext.state, 'error');
+                    testResults.webAudio = false;
+                }
+            } catch (error) {
+                showResult('webAudioResult', '❌ Web Audio API 初始化失败: ' + error.message, 'error');
+                testResults.webAudio = false;
+            }
+        }
+
+        function testCanvasDrawing() {
+            try {
+                const canvas = document.getElementById('testCanvas');
+                const ctx = canvas.getContext('2d');
+                
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 绘制测试图形
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                
+                // 绘制五线谱
+                for (let i = 0; i < 5; i++) {
+                    const y = 50 + i * 20;
+                    ctx.beginPath();
+                    ctx.moveTo(50, y);
+                    ctx.lineTo(350, y);
+                    ctx.stroke();
+                }
+                
+                // 绘制音符
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.ellipse(100, 90, 10, 8, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.ellipse(150, 70, 10, 8, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.ellipse(200, 110, 10, 8, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // 添加文字
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.fillText('测试五线谱绘制', 50, 30);
+                
+                showResult('canvasResult', '✅ Canvas 绘制测试成功', 'success');
+                testResults.canvas = true;
+            } catch (error) {
+                showResult('canvasResult', '❌ Canvas 绘制失败: ' + error.message, 'error');
+                testResults.canvas = false;
+            }
+        }
+
+        function testAudioAnalyzer() {
+            try {
+                const analyzer = new AudioAnalyzer();
+                
+                // 测试频率到音符转换
+                const testFrequencies = [440, 523.25, 659.25]; // A4, C5, E5
+                const results = [];
+                
+                testFrequencies.forEach(freq => {
+                    const note = analyzer.frequencyToNote(freq);
+                    results.push(`${freq}Hz -> ${note.name}${note.octave}`);
+                });
+                
+                showResult('analyzerResult', '✅ 音频分析器测试成功\n' + results.join('\n'), 'success');
+                testResults.analyzer = true;
+            } catch (error) {
+                showResult('analyzerResult', '❌ 音频分析器测试失败: ' + error.message, 'error');
+                testResults.analyzer = false;
+            }
+        }
+
+        function testScoreGenerator() {
+            try {
+                const generator = new ScoreGenerator();
+                const canvas = document.getElementById('testCanvas');
+                generator.initCanvas(canvas);
+                
+                // 创建测试音高序列
+                const testPitchSequence = [
+                    { time: 0, frequency: 440, note: { name: 'A', octave: 4 } },
+                    { time: 0.5, frequency: 523.25, note: { name: 'C', octave: 5 } },
+                    { time: 1.0, frequency: 659.25, note: { name: 'E', octave: 5 } }
+                ];
+                
+                // 测试简谱生成
+                const jianpu = generator.generateJianpu(testPitchSequence);
+                
+                showResult('scoreResult', '✅ 谱子生成器测试成功\n简谱长度: ' + jianpu.length + ' 字符', 'success');
+                testResults.scoreGenerator = true;
+            } catch (error) {
+                showResult('scoreResult', '❌ 谱子生成器测试失败: ' + error.message, 'error');
+                testResults.scoreGenerator = false;
+            }
+        }
+
+        function runAllTests() {
+            // 运行所有测试
+            testBrowserCompatibility();
+            testWebAudioAPI();
+            testCanvasDrawing();
+            testAudioAnalyzer();
+            testScoreGenerator();
+            
+            // 生成测试报告
+            setTimeout(() => {
+                const totalTests = Object.keys(testResults).length;
+                const passedTests = Object.values(testResults).filter(Boolean).length;
+                const successRate = Math.round((passedTests / totalTests) * 100);
+                
+                let report = `📊 测试报告\n`;
+                report += `总测试数: ${totalTests}\n`;
+                report += `通过测试: ${passedTests}\n`;
+                report += `成功率: ${successRate}%\n\n`;
+                
+                report += `详细结果:\n`;
+                Object.entries(testResults).forEach(([test, result]) => {
+                    report += `${result ? '✅' : '❌'} ${test}\n`;
+                });
+                
+                if (successRate === 100) {
+                    report += `\n🎉 所有测试通过！系统可以正常运行。`;
+                } else if (successRate >= 80) {
+                    report += `\n⚠️ 大部分测试通过，系统基本可用。`;
+                } else {
+                    report += `\n❌ 多个测试失败，系统可能无法正常工作。`;
+                }
+                
+                showResult('allTestsResult', report, successRate === 100 ? 'success' : successRate >= 80 ? 'info' : 'error');
+            }, 1000);
+        }
+
+        // 页面加载完成后自动运行浏览器兼容性测试
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🧪 测试页面已加载');
+            testBrowserCompatibility();
+        });
+    </script>
+</body>
+</html>
